@@ -1,5 +1,16 @@
 # LibMAT
 
+> [!WARNING]
+> **LibMAT is being rebuilt with Claude.** This version is a slow work in
+> progress, and its API may change.
+>
+> **For the previous implementation, see the
+> [earlier releases](https://github.com/ningnawang/libmat/releases):**
+>
+> - **MATTopo** uses [v0.0.1](https://github.com/ningnawang/libmat/releases/tag/v0.0.1)
+> - **MATStruct** uses [v1.1.0](https://github.com/ningnawang/libmat/releases/tag/v1.1.0), the last release
+>   before the rebuild
+
 A C++ library, with an optional CUDA part and Python bindings, for computing
 the **3D medial axis transform** (MAT) of a shape given as a triangle or
 tetrahedral mesh.
