@@ -1,6 +1,11 @@
 # Build the PyPI wheels (CPU only) and the sdist, and publish them to PyPI
 # when a GitHub release is published, so that `pip install libmat` works.
 #
+# The wheels are also built and tested (pytest -q tests) on every pull request
+# and every push to main that touches the build, the sources, the tests or the
+# test data. Only a published release (PyPI) or a manual run with "Upload to
+# TestPyPI" checked publishes anything.
+#
 # One-time setup: on pypi.org add a trusted publisher for the project libmat
 # (repository ningnawang/libmat, workflow wheels.yml, environment pypi); for
 # test uploads do the same on test.pypi.org with environment testpypi and run
@@ -15,12 +20,22 @@ on:
         type: boolean
         default: false
   pull_request:
-    paths:
+    # everything the wheel build and its tests read: apps/ (viewer, off in the
+    # wheels), examples/, docs/ and legacy/ are not part of it
+    paths: &build_paths
       - CMakeLists.txt
       - cmake/**
-      - pyproject.toml
+      - extern/**
+      - include/**
+      - src/**
       - python/**
+      - pyproject.toml
+      - tests/**
+      - data/**   # test-sources in pyproject.toml, read by the tests
       - .github/workflows/wheels.yml
+  push:
+    branches: [main]
+    paths: *build_paths
   release:
     types: [published]
 
@@ -55,6 +70,7 @@ jobs:
 
   publish_testpypi:
     needs: [build_wheels, build_sdist]
+    # only a manual run with "Upload to TestPyPI" checked
     if: github.event_name == 'workflow_dispatch' && inputs.testpypi
     runs-on: ubuntu-latest
     environment: testpypi
@@ -71,6 +87,7 @@ jobs:
 
   publish_pypi:
     needs: [build_wheels, build_sdist]
+    # only a published release, never a pull request or a push to main
     if: github.event_name == 'release'
     runs-on: ubuntu-latest
     environment: pypi
